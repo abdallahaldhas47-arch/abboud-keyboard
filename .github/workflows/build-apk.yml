@@ -16,16 +16,24 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'gradle'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Prepare Gradle
+        run: |
+          ls -la
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            echo "GRADLE_CMD=./gradlew" >> $GITHUB_ENV
+          else
+            echo "gradlew missing, using system gradle"
+            echo "GRADLE_CMD=gradle" >> $GITHUB_ENV
+          fi
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace --warning-mode=all
+        run: $GRADLE_CMD assembleDebug --stacktrace --warning-mode=all
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: abboud-keyboard-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
+
