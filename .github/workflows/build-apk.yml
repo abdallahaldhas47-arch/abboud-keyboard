@@ -14,16 +14,15 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.4'
       - name: Fix broken app path
         run: |
           mkdir -p app/src/main/java/com/abboud/keyboard
           cp -r ": app/src/main/java/com/abboud/keyboard/." app/src/main/java/com/abboud/keyboard/ || true
           rm -rf ": app"
-      - run: gradle assembleDebug
+      - name: Build APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: abboud-keyboard-debug
